@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package sc.game.telemetry.v1;
+option go_package = "github.com/MrFoTog/sc-missile-alert/telemetry";
+
+service GameTelemetryService {
+  rpc TelemetryStream(TelemetryStreamRequest) returns (stream TelemetryStreamResponse);
+}
+
+message TelemetryStreamRequest {}
+
+message TelemetryStreamResponse {
+  VehicleFrame vehicle = 3;
+}
+
+message VehicleFrame {
+  VehicleState state = 2;
+}
+
+message VehicleState {
+  string name = 1;
+  VehicleAnnunciator annunciators = 7;
+}
+
+message VehicleAnnunciator {
+  int32 radr = 7;
+  int32 misl = 10;
+}
