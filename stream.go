@@ -20,15 +20,15 @@ func listen(ctx context.Context, address string, onFrame frameHandler, onDisconn
 	}
 	defer connection.Close()
 	client := telemetry.NewGameTelemetryServiceClient(connection)
-	log.Printf("Listening on %s", address)
 	const retryDelay = 3 * time.Second
 	for ctx.Err() == nil {
+		log.Printf("Waiting for Star Citizen's telemetry server at %s", address)
 		err := watch(ctx, client, onFrame)
 		onDisconnect()
 		if ctx.Err() != nil {
 			break
 		}
-		log.Printf("Telemetry: %v; retrying in %s", err, retryDelay)
+		log.Printf("Telemetry interrupted (%v). Retrying in %s", err, retryDelay)
 		select {
 		case <-ctx.Done():
 		case <-time.After(retryDelay):
@@ -42,6 +42,7 @@ func watch(ctx context.Context, client telemetry.GameTelemetryServiceClient, onF
 	if err != nil {
 		return err
 	}
+	log.Print("Connected")
 	for {
 		frame, err := stream.Recv()
 		if err != nil {
