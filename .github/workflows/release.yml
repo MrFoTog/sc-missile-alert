@@ -1,29 +1,23 @@
 name: Release
 
 on:
-  pull_request_target:
+  push:
     branches: [main]
-    types: [closed]
 
 permissions:
   contents: write
 
 jobs:
   release:
-    if: github.event.pull_request.merged
     runs-on: ubuntu-latest
-    env:
-      MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.MERGE_SHA }}
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
       - run: make check release
 
-      - run: gh release create "${MERGE_SHA:0:7}" dist/* --target "$MERGE_SHA" --generate-notes
+      - run: gh release create "${GITHUB_SHA:0:7}" dist/* --target "$GITHUB_SHA" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
