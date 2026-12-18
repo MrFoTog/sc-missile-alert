@@ -23,11 +23,22 @@ func listen(ctx context.Context, address string, onFrame frameHandler, onDisconn
 	}
 	defer connection.Close()
 	client := telemetry.NewGameTelemetryServiceClient(connection)
+	passphrase := loadPassphrase(address)
+	saveOnConnect := false
+	onConnected := func() {
+		log.Print("Connected")
+		if saveOnConnect {
+			if err := savePassphrase(address, passphrase); err != nil {
+				log.Printf("Could not save telemetry passphrase: %v", err)
+			}
+			saveOnConnect = false
+		}
+	}
+
 	const retryDelay = 3 * time.Second
-	var passphrase string
 	for ctx.Err() == nil {
 		log.Printf("Waiting for Star Citizen's telemetry server at %s", address)
-		err := watch(ctx, client, passphrase, onFrame)
+		err := watch(ctx, client, passphrase, onConnected, onFrame)
 		onDisconnect()
 		if ctx.Err() != nil {
 			break
@@ -40,6 +51,7 @@ func listen(ctx context.Context, address string, onFrame frameHandler, onDisconn
 			if err != nil {
 				return err
 			}
+			saveOnConnect = passphrase != ""
 			continue
 		}
 		log.Printf("Telemetry interrupted (%v). Retrying in %s", status.Code(err), retryDelay)
@@ -51,7 +63,7 @@ func listen(ctx context.Context, address string, onFrame frameHandler, onDisconn
 	return context.Cause(ctx)
 }
 
-func watch(ctx context.Context, client telemetry.GameTelemetryServiceClient, passphrase string, onFrame frameHandler) error {
+func watch(ctx context.Context, client telemetry.GameTelemetryServiceClient, passphrase string, onConnected func(), onFrame frameHandler) error {
 	if passphrase != "" {
 		ctx = metadata.AppendToOutgoingContext(ctx, "authorization", "Bearer "+passphrase)
 	}
@@ -63,7 +75,7 @@ func watch(ctx context.Context, client telemetry.GameTelemetryServiceClient, pas
 	if err != nil {
 		return err
 	}
-	log.Print("Connected")
+	onConnected()
 	for err == nil {
 		onFrame(frame)
 		frame, err = stream.Recv()

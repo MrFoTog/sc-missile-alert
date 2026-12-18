@@ -7,9 +7,16 @@ Audio alerts for radar warnings, missile locks, and incoming missiles in Star Ci
 1. In Star Citizen, open `Options` -> `Comms, FOIP, VR & Head Tracking` and enable `Game Telemetry`.
 2. Run the executable. If prompted, click **Game Telemetry Passphrase** in the game, paste it into the terminal and press Enter.
 
-The app remembers the passphrase and reconnects automatically if the game restarts. If you regenerate the passphrase, the app should ask for a new one.
+The app reconnects automatically if the game restarts. If you regenerate the passphrase, the app asks for the new one.
 
-You should alsp probably keep **Local Services Access** set to **Local Only** when playing on the same PC. Star Citizen [sends telemetry and passphrases unencrypted](https://github.com/cig-oss/starcitizen-sdk/blob/main/docs/telemetry-service.md), and opening this up can allow other things to potentially see and control your instance.
+The app saves the last address and passphrase in these locations:
+
+- Windows `%APPDATA%\sc-missile-alert\config.json`
+- Linux `~/.config/sc-missile-alert/config.json` (or under `$XDG_CONFIG_HOME`)
+
+You can delete this file to forget the passphrase.
+
+You should also probably keep **Local Services Access** set to **Local Only** when playing on the same PC. Star Citizen [sends telemetry and passphrases unencrypted](https://github.com/cig-oss/starcitizen-sdk/blob/main/docs/telemetry-service.md), and opening this up can allow other things to potentially see and control your instance.
 
 | Flag | Description |
 | --- | --- |
